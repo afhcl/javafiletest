@@ -69,11 +69,15 @@ public String translateToFrench(String s) {
 }
 
 public List<Map<String, String>> getOrganizationByName(boolean addDefault, String text, String language) {
+	if (!"fr".equals(language) && !"en".equals(language)) {
+		throw new IllegalArgumentException("Invalid language parameter: " + language);
+	}
 	String param = secureString(text);
+	String regionColumn = language.equals("fr") ? "dl.Location_Label_French" : "dl.Location_Label";
 	List<Map<String, String>> organizationList = new ArrayList<>();
 	
 	String query = "SELECT Org_ID, OrganizationName, " +
-				   (language.equals("fr") ? "dl.Location_Label_French" : "dl.Location_Label") + " AS region, " +
+				   regionColumn + " AS region, " +
 				   "do.postalCode FROM DimOrganization do " +
 				   "INNER JOIN DimOrgType dot ON do.OrgType_ID = dot.OrgType_ID " +
 				   "INNER JOIN dimlocation dl ON do.Region_LocationID = dl.Location_ID " +
